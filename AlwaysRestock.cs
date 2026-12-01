@@ -1,11 +1,11 @@
-﻿using System.Reflection;
+using System.Reflection;
 using GHPC.Weapons;
 using GHPC.Crew;
 using MelonLoader;
 using HarmonyLib;
 using AlwaysRestock;
 
-[assembly: MelonInfo(typeof(AlwaysRestockClass), "Always Restock Ammunition", "1.0.0", "Bluehawk")]
+[assembly: MelonInfo(typeof(AlwaysRestockClass), "Always Restock Ammunition", "1.0.2", "Bluehawk")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace AlwaysRestock
@@ -27,7 +27,7 @@ namespace AlwaysRestock
     
 
         [HarmonyPatch(typeof(LoadoutManager))]
-        [HarmonyPatch("_crewAvailableForRestock", MethodType.Getter)]
+        [HarmonyPatch("CrewAvailableForRestock", MethodType.Getter)]
         public static class ForceRestock
         {
             public static bool Prefix(ref bool __result, LoadoutManager __instance)
@@ -42,13 +42,13 @@ namespace AlwaysRestock
         {
             private static void Postfix(CrewManager __instance)
             {                
-                FieldInfo field1 = typeof(CrewManager).GetField("_loadoutManager", BindingFlags.Instance | BindingFlags.NonPublic);
-                LoadoutManager lm = field1.GetValue(__instance) as LoadoutManager;                
-                GHPC.Weapons.AmmoRack rack = lm.RackLoadouts[0].Rack;                
+                FieldInfo field1 = typeof(CrewManager).GetField("_loadoutManager", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                LoadoutManager lm = field1.GetValue(__instance) as LoadoutManager;
+                GHPC.Weapons.AmmoRack rack = lm.RackLoadouts[0].Rack;
                 FieldInfo field2 = typeof(GHPC.Weapons.AmmoRack).GetField("_storageDelaySeconds", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 float temp = (float) field2.GetValue(rack);
                 temp += extraDelayCorrected;
-                field2.SetValue(rack, temp);                
+                field2.SetValue(rack, temp); 
             }
         }
     }
